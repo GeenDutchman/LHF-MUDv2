@@ -224,6 +224,9 @@ public interface MessageBus {
                         try {
                             eventLogger.trace("Started processing event");
                             myResult = processor.process(context, asEvent);
+                        } catch (Exception e) {
+                            MDC.put("error", e.getClass().getName() + ": " + e.getMessage());
+                            myResult = MessageProcessingResult.Failed(e.getClass().getName() + ": " + e.getMessage());
                         } finally {
                             eventLogger.trace(String.format("Processing event finished: %s", myResult));
                         }
@@ -237,11 +240,14 @@ public interface MessageBus {
                         try {
                             eventLogger.trace("Starting processing command");
                             value = processor.process(context, asCommand);
-                            return value;
+                        } catch (Exception e) {
+                            MDC.put("error", e.getClass().getName() + ": " + e.getMessage());
+                            value = MessageProcessingResult.Failed(e.getClass().getName() + ": " + e.getMessage());
                         } finally {
                             final String logMessage = String.format("Processing command finished: %s", value);
                             eventLogger.trace(logMessage);
                         }
+                        return value;
                     }).get(timing.toNanos(), TimeUnit.NANOSECONDS);
                     MDC.setContextMap(preMDC);
                     return recieved;
@@ -252,11 +258,14 @@ public interface MessageBus {
                     try {
                         eventLogger.trace("Starting processing message");
                         value = processor.process(context, message);
-                        return value;
+                    } catch (Exception e) {
+                        MDC.put("error", e.getClass().getName() + ": " + e.getMessage());
+                        value = MessageProcessingResult.Failed(e.getClass().getName() + ": " + e.getMessage());
                     } finally {
                         final String logMessage = String.format("Processing message finished: %s", value);
                         eventLogger.trace(logMessage);
                     }
+                    return value;
                 }).get(timing.toNanos(), TimeUnit.NANOSECONDS);
                 MDC.setContextMap(preMDC);
                 return recievedValue;
@@ -266,6 +275,9 @@ public interface MessageBus {
             } catch (RuntimeException e) {
                 eventLogger.warn("encountered runtime exception", e);
                 throw e;
+            } catch (Exception e) {
+                eventLogger.error("encountered general exception", e);
+                throw new IllegalStateException("general exception caught", e);
             }
             eventLogger.error("Should not have been able to reach here");
             throw new IllegalStateException("Should not have been able to reach here");
