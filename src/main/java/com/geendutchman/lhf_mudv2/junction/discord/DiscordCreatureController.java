@@ -61,7 +61,10 @@ public class DiscordCreatureController extends CreatureController {
             this.user.openPrivateChannel().map(channel -> {
                 // TODO: some sort of AbstractFactory for message strategies
                 return channel.sendMessage(event.toString());
-            }).queue(null, fail -> {
+            }).queue(success -> {
+                DiscordCreatureController.this.logger.atTrace().addKeyValue("DiscordTag", user.getAsTag())
+                        .log("Sent message");
+            }, fail -> {
                 DiscordCreatureController.this.logger.atError().setCause(fail)
                         .addKeyValue("DiscordTag", user.getAsTag()).addKeyValue("event", event)
                         .addKeyValue("Creature", creature.identifier()).log("Failed to send message to user");

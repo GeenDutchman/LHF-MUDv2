@@ -86,7 +86,7 @@ public class DisembodiedController implements MessageProcessor {
 
     @Override
     public MessageProcessingResult process(MessageContext context, Event event) {
-        // TODO Auto-generated method stub
+        this.logger.atError().log("Unimplemented method 'process'");
         throw new UnsupportedOperationException("Unimplemented method 'process'");
     }
 

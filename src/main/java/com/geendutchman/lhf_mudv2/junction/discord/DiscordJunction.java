@@ -45,6 +45,7 @@ public class DiscordJunction extends ListenerAdapter {
         if (entityId == null || entityId.isEmpty()) {
             this.logger.atInfo().addKeyValue("discordSnowflake", author.getId())
                     .addKeyValue("discordTag", author.getAsTag()).log("Creating new entity for user");
+            author.openPrivateChannel().flatMap(channel -> channel.sendMessage("Opening channel")).queue();
             entityId = this.repo.createOrGetEntity(author).map(e -> e.identifier());
         }
 

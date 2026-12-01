@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +21,7 @@ import net.dv8tion.jda.api.JDA.Status;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 @Service
 public class DiscordApi {
@@ -32,8 +35,12 @@ public class DiscordApi {
     private final String HOME_FILE = ".lhf_mud_discord_token";
     private final String RESOURCE_NAME = "discord/token.secret";
 
-    public DiscordApi(@Autowired DiscordJunction junction) throws Exception {
+    @Autowired
+    private Duration timing;
+
+    public DiscordApi(@Autowired DiscordJunction junction, @Autowired Duration timing) throws Exception {
         this.junction = junction;
+        this.timing = timing;
         final ClassLoader classLoader = this.getClass().getClassLoader();
 
         String token = System.getenv(ENV_VAR);
@@ -80,7 +87,8 @@ public class DiscordApi {
 
         logger.atInfo().log("Building JDA...");
         this.api = JDABuilder.createLight(token, GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT,
-                GatewayIntent.GUILD_MEMBERS, GatewayIntent.DIRECT_MESSAGES).build();
+                GatewayIntent.GUILD_MEMBERS, GatewayIntent.DIRECT_MESSAGES)
+                .setMemberCachePolicy(MemberCachePolicy.ALL.or(MemberCachePolicy.lru(1000))).build();
         logger.atInfo().log("Adding event listener...");
         this.api.addEventListener(this.junction);
         logger.atInfo().log("Waiting until ready...");
@@ -103,14 +111,26 @@ public class DiscordApi {
         if (repo == null) {
             return Optional.empty();
         }
-        return repo.otherId(id).map(l -> this.api.getUserById(l));
+        try {
+            return repo.otherId(id).map(l -> this.api.retrieveUserById(l).useCache(true)
+                    .timeout(timing.toNanos() * 2, TimeUnit.NANOSECONDS).complete());
+        } catch (Exception e) {
+            this.logger.atError().setCause(e).addKeyValue("id", id.toString()).log("Failed to retrieve user");
+            return Optional.empty();
+        }
     }
 
     public Optional<User> getUser(Long id) {
         if (id == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(this.api.getUserById(id));
+        try {
+            return Optional.ofNullable(this.api.retrieveUserById(id).useCache(true)
+                    .timeout(timing.toNanos() * 2, TimeUnit.NANOSECONDS).complete());
+        } catch (Exception e) {
+            this.logger.atError().setCause(e).addKeyValue("id", id.toString()).log("Failed to retrieve user");
+            return Optional.empty();
+        }
     }
 
 }

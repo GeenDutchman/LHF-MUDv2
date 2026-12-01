@@ -1,14 +1,12 @@
 package com.geendutchman.lhf_mudv2.junction.discord;
 
 import java.io.Serializable;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 
 import org.springframework.stereotype.Repository;
 
-import com.geendutchman.lhf_mudv2.display.Examinable;
 import com.geendutchman.lhf_mudv2.entities.entity.IEntityID;
 import com.geendutchman.lhf_mudv2.entities.entity.IEntityID.EntityID;
 import com.google.common.collect.BiMap;
@@ -20,7 +18,7 @@ import net.dv8tion.jda.api.entities.User;
 @Repository
 public class DiscordEntityRepository implements Serializable {
     private final BiMap<IEntityID, Long> lookups = Maps.synchronizedBiMap(HashBiMap.<IEntityID, Long>create());
-    private final ConcurrentNavigableMap<IEntityID, DiscordEntity> discordEntities = new ConcurrentSkipListMap<>();
+    private final ConcurrentNavigableMap<IEntityID, DiscordDisembodiedEntity> discordEntities = new ConcurrentSkipListMap<>();
 
     public Optional<Long> otherId(IEntityID id) {
         if (id == null) {
@@ -40,7 +38,7 @@ public class DiscordEntityRepository implements Serializable {
         }
     }
 
-    public Optional<DiscordEntity> getEntity(IEntityID id) {
+    public Optional<DiscordDisembodiedEntity> getEntity(IEntityID id) {
         if (id == null) {
             return Optional.empty();
         }
@@ -49,14 +47,14 @@ public class DiscordEntityRepository implements Serializable {
         }
     }
 
-    public Optional<DiscordEntity> createOrGetEntity(User user) {
+    public Optional<DiscordDisembodiedEntity> createOrGetEntity(User user) {
         if (user == null) {
             return Optional.empty();
         }
         synchronized (this.lookups) {
-            final EntityID entityId = DiscordEntity.idFromUser(user);
+            final EntityID entityId = DiscordDisembodiedEntity.idFromUser(user);
             return Optional.ofNullable(this.discordEntities.getOrDefault(entityId, null)).or(() -> {
-                final DiscordEntity entity = new DiscordEntity(user);
+                final DiscordDisembodiedEntity entity = new DiscordDisembodiedEntity(user);
                 this.discordEntities.put(entity.identifier(), entity);
                 this.lookups.put(entity.identifier(), user.getIdLong());
                 return Optional.of(entity);
