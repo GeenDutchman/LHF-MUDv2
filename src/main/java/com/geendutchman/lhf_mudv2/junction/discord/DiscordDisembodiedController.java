@@ -64,7 +64,7 @@ public class DiscordDisembodiedController extends DisembodiedController {
             // TODO: some sort of AbstractFactory for message strategies
             this.logger.atTrace().addKeyValue("channel-enabled", channel.canTalk())
                     .addKeyValue("channel", channel.getName()).log("This is the private channel");
-            return channel.sendMessage(event.toString()).setNonce(event.tsid().toString());
+            return channel.sendMessage(event.description().printIt()).setNonce(event.tsid().toString());
         }).queue(success -> {
             this.logger.atTrace().addKeyValue("DiscordTag", user.getAsTag())
                     .addKeyValue("success", success.getContentRaw())

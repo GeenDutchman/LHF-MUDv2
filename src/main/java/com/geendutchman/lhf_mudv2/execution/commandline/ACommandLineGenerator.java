@@ -21,11 +21,14 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.IFactory;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.Help.ColorScheme;
 
 public abstract class ACommandLineGenerator {
 
-    @Command(name = "mud", description = "The base of all commands to do things here.", subcommands = {
-            HelpCommand.class })
+    @Command(name = "mud", description = "The base of all commands to do things here.", aliases = {
+            "lhf" }, subcommands = {
+                    HelpCommand.class })
     private static record MudCommand() implements Callable<MessageProcessingResult> {
 
         @Override
@@ -48,6 +51,7 @@ public abstract class ACommandLineGenerator {
         private MudCommandLine(Object command, InjectedFactory factory) {
             super(command, factory);
             this.injectedFactory = factory;
+            this.setColorScheme(new ColorScheme.Builder(Ansi.OFF).build());
         }
 
         public InjectedFactory getInjectedFactory() {

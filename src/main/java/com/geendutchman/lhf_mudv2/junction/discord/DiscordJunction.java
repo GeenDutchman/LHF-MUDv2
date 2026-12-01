@@ -14,6 +14,7 @@ import com.geendutchman.lhf_mudv2.execution.MessageContext;
 
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
@@ -31,14 +32,22 @@ public class DiscordJunction extends ListenerAdapter {
 
     @Override
     public void onMessageReceived(final MessageReceivedEvent event) {
-        if (event == null || event.getAuthor().isBot())
+        if (event == null)
             return;
         final Message message = event.getMessage();
         final User author = message.getAuthor();
-        final String content = message.getContentRaw();
-        if (!content.startsWith("mud") && !content.startsWith("lhf")) {
-            // we only care about mud/lhf
+        if (author == null || author.isBot()) {
             return;
+        }
+        final String content = message.getContentRaw();
+        final String[] splitIt = content.split("^(mud|lhf)\\b", 2);
+        if (splitIt.length == 1 && event.getChannelType() != ChannelType.PRIVATE) {
+            // If there's no "mud" prefix AND the channel is not private, it is not for us
+            return;
+        }
+        String commandContent = splitIt[0];
+        if (splitIt.length > 1) {
+            commandContent = splitIt[1];
         }
 
         Optional<IEntityID> entityId = this.repo.otherId(author.getIdLong());
@@ -53,7 +62,8 @@ public class DiscordJunction extends ListenerAdapter {
                 .setSenderId(entityId.get());
         this.repo.getEntity(entityId.get()).ifPresent(dentity -> ctxBuilder.addOther("DiscordEntity", dentity));
 
-        this.bus.send(ctxBuilder.build(), new LHFCommand.LineCommand(LHFCommand.idFactory.create(), content, false));
+        this.bus.send(ctxBuilder.build(),
+                new LHFCommand.LineCommand(LHFCommand.idFactory.create(), commandContent, false));
 
     }
 
