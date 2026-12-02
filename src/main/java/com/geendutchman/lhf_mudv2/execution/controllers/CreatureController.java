@@ -1,5 +1,7 @@
 package com.geendutchman.lhf_mudv2.execution.controllers;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.List;
 import java.util.Optional;
 
@@ -91,9 +93,9 @@ public class CreatureController implements MessageProcessor {
             return MessageProcessingResult.Failed("cannot handle null message");
         }
         return switch (message) {
-        case LHFCommand c -> this.process(context, c);
-        case Event e -> this.process(context, e);
-        default -> MessageProcessingResult.Failed("unknown message type");
+            case LHFCommand c -> this.process(context, c);
+            case Event e -> this.process(context, e);
+            default -> MessageProcessingResult.Failed("unknown message type");
         };
     }
 
@@ -152,33 +154,79 @@ public class CreatureController implements MessageProcessor {
         }
 
         return switch (lhfCommand) {
-        case LHFCommand.ReassignProcessor rp -> MessageProcessingResult.Failed("cannot handle processor reassignment");
-        case LHFCommand.BuilderFactoryCommand bfc -> MessageProcessingResult.Failed("creature cannot build anything");
-        case LHFCommand.ChangeEntityCommand cec -> {
-            yield switch (cec) {
-            case LHFCommand.ChangeEntityCommand.ChangeItemCommand cic -> MessageProcessingResult
-                    .Failed("creature cannot change items");
-            case LHFCommand.ChangeEntityCommand.ChangeRoomCommand crc -> MessageProcessingResult
-                    .Failed("creature cannot change room");
-            case LHFCommand.ChangeEntityCommand.ChangeCreatureCommand ccc -> this.processChangeCreatureCommand(context,
-                    ccc, creature);
-            };
-        }
-        case LHFCommand.LineCommand lc -> {
-            CommandLine line = this.generateCommandLine(context);
-            if (line == null) {
-                yield MessageProcessingResult.Failed("Could not produce a command line");
+            case LHFCommand.ReassignProcessor rp ->
+                MessageProcessingResult.Failed("cannot handle processor reassignment");
+            case LHFCommand.BuilderFactoryCommand bfc ->
+                MessageProcessingResult.Failed("creature cannot build anything");
+            case LHFCommand.ChangeEntityCommand cec -> {
+                yield switch (cec) {
+                    case LHFCommand.ChangeEntityCommand.ChangeItemCommand cic -> MessageProcessingResult
+                            .Failed("creature cannot change items");
+                    case LHFCommand.ChangeEntityCommand.ChangeRoomCommand crc -> MessageProcessingResult
+                            .Failed("creature cannot change room");
+                    case LHFCommand.ChangeEntityCommand.ChangeCreatureCommand ccc ->
+                        this.processChangeCreatureCommand(context,
+                                ccc, creature);
+                };
             }
-            line.execute(lc.commandArray());
-            ParseResult parseResult = line.getParseResult();
-            List<CommandLine> cmdlist = parseResult.asCommandLineList();
-            Object result = cmdlist.getLast().getExecutionResult();
-            if (result instanceof MessageProcessingResult mpr) {
-                yield mpr;
-            } else {
-                yield MessageProcessingResult.Failed(String.format("Unknown result -> '%s'", result));
+            case LHFCommand.LineCommand lc -> {
+                CommandLine line = this.generateCommandLine(context);
+                if (line == null) {
+                    yield MessageProcessingResult.Failed("Could not produce a command line");
+                }
+
+                final StringWriter sOut = new StringWriter();
+                final StringWriter sErr = new StringWriter();
+                line.setOut(new PrintWriter(sOut)).setErr(new PrintWriter(sErr));
+
+                final int executionCode = line.execute(lc.commandArray());
+                final ParseResult parseResult = line.getParseResult();
+                final List<CommandLine> cmdlist = parseResult.asCommandLineList();
+
+                if (executionCode != 0) {
+                    logger.atError().addKeyValue("matched commands", cmdlist.stream()
+                            .map(cl -> String.format("%s -> %s", cl.getCommandName(), cl.getExecutionResult()))
+                            .toList())
+                            .addKeyValue("args", lc.commandArray())
+                            .log("executed command");
+                }
+
+                RichOutput.Builder builder = null;
+                String sOutString = sOut.toString();
+                if (sOutString != null && sOutString.length() > 0) {
+                    RichOutput sub = RichOutput.builder().setSequenceName("Command Line Output").addString(sOutString)
+                            .build();
+                    builder = RichOutput.builder().setSequenceName("Command Line").addOutput(sub);
+                    this.logger.atTrace().addKeyValue("stdout", sOutString)
+                            .log("Encountered command line stdout");
+                }
+                sOutString = sErr.toString();
+                if (sOutString != null && sOutString.length() > 0) {
+                    RichOutput sub = RichOutput.builder().setSequenceName("Command Line Error").addString(sOutString)
+                            .build();
+                    if (builder == null) {
+                        builder = RichOutput.builder().setSequenceName("Command Line");
+                    }
+                    builder.addOutput(sub);
+                    this.logger.atError().addKeyValue("stderr", sOutString)
+                            .log("Encountered command line error");
+                }
+
+                if (builder != null) {
+                    logger.atWarn().log("Standard Error or Standard Out detected, prefer sending events directly!");
+                    this.bus.publish(
+                            MessageContext.builder().setDestination(context.sender()).setSender(context.sender())
+                                    .build(),
+                            Event.PlainEvent.asDescribed(builder.build()).plain());
+                }
+
+                final Object result = cmdlist.getLast().getExecutionResult();
+                if (result instanceof MessageProcessingResult mpr) {
+                    yield mpr;
+                } else {
+                    yield MessageProcessingResult.Failed(String.format("Unknown result -> '%s'", result));
+                }
             }
-        }
 
         };
     }

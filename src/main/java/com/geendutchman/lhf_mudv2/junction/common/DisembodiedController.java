@@ -129,13 +129,13 @@ public class DisembodiedController implements MessageProcessor {
                     yield MessageProcessingResult.Failed("Could not produce a command line");
                 }
 
-                StringWriter sOut = new StringWriter();
-                StringWriter sErr = new StringWriter();
+                final StringWriter sOut = new StringWriter();
+                final StringWriter sErr = new StringWriter();
                 line.setOut(new PrintWriter(sOut)).setErr(new PrintWriter(sErr));
 
-                int executionCode = line.execute(lc.commandArray());
-                ParseResult parseResult = line.getParseResult();
-                List<CommandLine> cmdlist = parseResult.asCommandLineList();
+                final int executionCode = line.execute(lc.commandArray());
+                final ParseResult parseResult = line.getParseResult();
+                final List<CommandLine> cmdlist = parseResult.asCommandLineList();
                 logger.atTrace().addKeyValue("matched commands", cmdlist.stream()
                         .map(cl -> String.format("%s -> %s", cl.getCommandName(), cl.getExecutionResult())).toList())
                         .addKeyValue("args", lc.commandArray())
@@ -169,7 +169,7 @@ public class DisembodiedController implements MessageProcessor {
                             Event.PlainEvent.asDescribed(builder.build()).plain());
                 }
 
-                Object result = cmdlist.getLast().getExecutionResult();
+                final Object result = cmdlist.getLast().getExecutionResult();
                 if (result instanceof MessageProcessingResult mpr) {
                     yield mpr;
                 } else {
