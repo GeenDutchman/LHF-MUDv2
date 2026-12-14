@@ -1,0 +1,11 @@
+id: 46f6141
+v: 2
+title: (meta) enforce git messages
+status: open
+priority: medium
+created: 2026-12-14T22:37:33Z
+updated: 2026-12-14T22:37:33Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: Enforce that git messages are long enough to be useful, so that we can more easily pick up context when we resume work some indeterminate time later
