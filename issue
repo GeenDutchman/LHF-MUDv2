@@ -1,0 +1,11 @@
+id: ef4aaeb
+v: 2
+title: local MUD terminal (WebSocket + xterm.js)
+status: open
+priority: medium
+created: 2026-12-14T23:12:54Z
+updated: 2026-12-14T23:12:54Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: Implement local development terminal junction for MUD testing using WebSocket (localhost) with xterm.js for color support. Requires no Discord junction changes, uses Java WebSocket API, and runs via local HTTP server.
