@@ -1,0 +1,11 @@
+id: 85976bd
+v: 2
+title: conversational character creation
+status: open
+priority: medium
+created: 2026-12-15T03:23:31Z
+updated: 2026-12-15T03:23:31Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: The idea is that when a player first comes in, if they don't already have an associated creature, they have a conversation with some godlike npc to create their character. At the simplest, that would be choosing an archetype. It could also deal with rolling for stats
