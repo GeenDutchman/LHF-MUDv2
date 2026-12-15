@@ -2,9 +2,9 @@ id: 46f6141
 v: 2
 title: (meta) enforce git messages
 status: open
-priority: medium
+priority: high
 created: 2026-12-14T22:37:33Z
-updated: 2026-12-14T22:37:33Z
+updated: 2026-12-15T03:15:10Z
 author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
