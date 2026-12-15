@@ -9,4 +9,5 @@ author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
 depends_on: f11ce9a
+relates_to: 4ee1cba
 description: The idea is that when a player first comes in, if they don't already have an associated creature, they have a conversation with some godlike npc to create their character. At the simplest, that would be choosing an archetype. It could also deal with rolling for stats
