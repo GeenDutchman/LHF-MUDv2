@@ -4,11 +4,11 @@ title: sub-room activities
 status: open
 priority: medium
 created: 2026-12-15T03:05:23Z
-updated: 2026-12-15T03:09:59Z
+updated: 2026-12-15T03:10:19Z
 author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
-parent_of: 52a6267
+parent_of: 42b9083
 description: There are a few activities that happen within a room and group creatures together. These activities should be mutually exclusive. Not every activity is available in every room. Some examples are:
  - Battle
  - Resting
