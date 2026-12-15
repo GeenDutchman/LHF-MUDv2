@@ -1,0 +1,11 @@
+id: c2962f3
+v: 2
+title: trading
+status: open
+priority: medium
+created: 2026-12-15T03:01:05Z
+updated: 2026-12-15T03:01:05Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: We should perhaps have some way for creatures to trade without the highly-interceptable I-drop-it-they-get-it scheme. This is likely a sub-room activity
