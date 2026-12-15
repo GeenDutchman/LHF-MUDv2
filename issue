@@ -9,3 +9,6 @@ author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
 description: We need a way to have a conversation between creatures, a full conversation tree. Each node would preferably highlight what responses trigger transitions to the next node. Some transitions can be hidden.
+
+## Comments
+[2026-12-15T03:27:45Z] Drake Foltz: Note that a conversation is *not* a sub-room activity, although a sub-room activity may prohibit or prevent conversations. See issue ab386e5 for sub-room activities
