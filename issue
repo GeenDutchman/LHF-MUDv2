@@ -4,8 +4,9 @@ title: default map
 status: open
 priority: medium
 created: 2026-12-15T03:29:47Z
-updated: 2026-12-15T03:29:47Z
+updated: 2026-12-15T03:30:08Z
 author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
+blocks: 4ee1cba
 description: We need an area to explore by default, later we can make it loadable/modular
