@@ -1,0 +1,11 @@
+id: f11ce9a
+v: 2
+title: Conversation
+status: open
+priority: medium
+created: 2026-12-15T03:16:46Z
+updated: 2026-12-15T03:16:46Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: We need a way to have a conversation between creatures, a full conversation tree. Each node would preferably highlight what responses trigger transitions to the next node. Some transitions can be hidden.
