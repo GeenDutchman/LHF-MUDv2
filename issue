@@ -2,9 +2,9 @@ id: 4ee1cba
 v: 2
 title: Pilotable Player
 status: open
-priority: medium
+priority: high
 created: 2026-12-15T03:18:56Z
-updated: 2026-12-15T03:18:56Z
+updated: 2026-12-15T03:25:23Z
 author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
