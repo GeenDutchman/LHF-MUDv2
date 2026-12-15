@@ -1,0 +1,11 @@
+id: 52a6267
+v: 2
+title: sub-room activity interface
+status: open
+priority: medium
+created: 2026-12-15T03:07:43Z
+updated: 2026-12-15T03:07:43Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: We need to create this interface first before we create the concretions
