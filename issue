@@ -4,8 +4,9 @@ title: sub-room activity interface
 status: open
 priority: medium
 created: 2026-12-15T03:07:43Z
-updated: 2026-12-15T03:07:43Z
+updated: 2026-12-15T03:13:21Z
 author: Drake Foltz
 assignee: Drake Foltz
 hash_source: content
+blocks: 42b9083,c2962f3
 description: We need to create this interface first before we create the concretions
