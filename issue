@@ -1,0 +1,16 @@
+id: 42b9083
+v: 2
+title: battle
+status: open
+priority: medium
+created: 2026-12-15T02:40:45Z
+updated: 2026-12-15T02:40:45Z
+author: Drake Foltz
+assignee: Drake Foltz
+hash_source: content
+description: We need a way for Creatures to fight each other. This involves things like:
+ - A sub-room activity
+ - initiative of some sort (probably a simultaneous submit-action loop with some default)
+ - different targeting strategies
+ 
+ And more
